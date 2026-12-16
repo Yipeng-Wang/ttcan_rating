@@ -14,7 +14,7 @@ export const GENDERS = { F: 'Female', M: 'Male' };
 export const GENDER_GROUPS = { F: 'Girls & women', M: 'Boys & men' };
 
 // Age groups follow the existing "age at or under N" rule.
-export const AGE_GROUPS = [9, 10, 11, 12, 13, 14, 15, 17, 19].map(n => ({ id: `u${n}`, max: n, label: `U${n}` }));
+export const AGE_GROUPS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].map(n => ({ id: `u${n}`, max: n, label: `U${n}` }));
 
 export const ACTIVITY_OPTIONS = [
   { id: '', label: 'All time' },
