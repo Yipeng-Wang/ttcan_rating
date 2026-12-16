@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import './App.css';
 import {
-  ACTIVITY_OPTIONS, AGE_GROUPS, GENDER_GROUPS, PROVINCES, formatMonth, formatNumber,
+  ACTIVITY_OPTIONS, AGE_GROUPS, GENDER_GROUPS, PROVINCES, ageGroupOf, formatMonth, formatNumber,
   loadPlayerHistory, loadPlayers, matchesFilters, playerStanding, sortByRating,
 } from './data';
 import { readUrlState, writeUrlState } from './urlState';
@@ -97,7 +97,12 @@ function App() {
   const description = describe(filters, filtered.length);
 
   const selectPlayer = p => {
-    update({ player: p.id });
+    update({
+      player: p.id,
+      province: p.province || '',
+      gender: p.gender || '',
+      age: ageGroupOf(p.age)?.id || '',
+    });
     window.scrollTo?.({ top: 0, behavior: 'smooth' });
   };
 
