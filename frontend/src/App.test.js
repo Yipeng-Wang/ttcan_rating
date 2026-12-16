@@ -189,13 +189,37 @@ describe('app', () => {
     expect(within(card).getByText('75%')).toBeInTheDocument();
     expect(within(card).getByText('First rated Aug 2026 · 2 rating periods on record')).toBeInTheDocument();
     expect(within(card).getByText('That’s right now!')).toBeInTheDocument();
-    expect(window.location.search).toBe('?player=7864');
+    expect(window.location.search).toBe('?player=7864&province=ON&gender=M');
     fireEvent.click(within(card).getByRole('button', { name: 'LI Wei' }));
-    expect(window.location.search).toBe('?player=100');
+    expect(window.location.search).toBe('?player=100&province=ON&gender=M');
     const nextCard = await screen.findByRole('region', { name: 'LI Wei' });
     expect(await within(nextCard).findByText('First rated Feb 2026 · 1 rating period on record')).toBeInTheDocument();
-    // selecting a player no longer changes the filters
+    expect(screen.getByLabelText('Province')).toHaveValue('ON');
+    expect(screen.getByLabelText('Who')).toHaveValue('M');
+    expect(screen.getByLabelText('Age group')).toHaveValue('');
+  });
+
+  test('selecting a player replaces demographic filters and preserves activity', async () => {
+    window.history.replaceState(null, '', '/?province=ON&gender=M&age=u18&active=36');
+    mockFetch({ '/data/players.json': { body: { ...playersDoc, players: playersDoc.players.map(p => p.id === '200' ? { ...p, id: '201' } : p) } } });
+    render(<App />);
+    await screen.findByText(/Rating period 427/);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Find a player' }), { target: { value: 'li wei' } });
+    fireEvent.mouseDown(within(await screen.findByRole('listbox')).getAllByRole('option')[1]);
+    expect(screen.getByLabelText('Province')).toHaveValue('BC');
+    expect(screen.getByLabelText('Who')).toHaveValue('F');
+    expect(screen.getByLabelText('Age group')).toHaveValue('u14');
+    expect(screen.getByRole('radio', { name: '3 years' })).toHaveAttribute('aria-checked', 'true');
+    expect(new URLSearchParams(window.location.search).get('age')).toBe('u14');
+    // Explicit filter changes remain possible after selecting a player.
+    fireEvent.change(screen.getByLabelText('Province'), { target: { value: '' } });
     expect(screen.getByLabelText('Province')).toHaveValue('');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Find a player' }), { target: { value: 'wang' } });
+    fireEvent.mouseDown(within(await screen.findByRole('listbox')).getByRole('option'));
+    expect(screen.getByLabelText('Province')).toHaveValue('ON');
+    expect(screen.getByLabelText('Who')).toHaveValue('M');
+    expect(screen.getByLabelText('Age group')).toHaveValue('');
+    await screen.findByRole('region', { name: 'WANG Eugene Zhen' });
   });
 
   test('a shared link opens the player and filters', async () => {
